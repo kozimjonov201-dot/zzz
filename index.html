@@ -1,0 +1,1985 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TURBO DRIFT UZ: Toshkent Kechalari — 3D Poyga O‘yini</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --bg-dark: #05060a;
+      --panel-bg: rgba(11, 13, 22, 0.88);
+      --gold: #eab308;
+      --gold-light: #fde047;
+      --cyan: #00f0ff;
+      --crimson: #ff2a55;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    #game-wrapper {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #11162b 0%, #05060a 100%);
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Typography Helpers */
+    .font-display {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    /* Top HUD Bar */
+    #hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 10;
+      gap: 12px;
+    }
+
+    .hud-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      pointer-events: auto;
+    }
+
+    .hud-pill {
+      background: rgba(8, 10, 18, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .hud-pill.gold {
+      border-color: rgba(234, 179, 8, 0.4);
+    }
+
+    .hud-pill.cyan {
+      border-color: rgba(0, 240, 255, 0.35);
+    }
+
+    .hud-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .hud-val {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .hud-val.gold-text {
+      color: var(--gold-light);
+    }
+
+    .hud-val.cyan-text {
+      color: var(--cyan);
+    }
+
+    /* Nitro & Speed Gauge Bar */
+    #bottom-telemetry {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      width: min(92vw, 380px);
+    }
+
+    .nitro-bar-container {
+      width: 100%;
+      background: rgba(8, 10, 18, 0.85);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 999px;
+      padding: 4px;
+      box-shadow: 0 0 25px rgba(0, 240, 255, 0.2);
+    }
+
+    .nitro-bar-fill {
+      height: 10px;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0284c7, #00f0ff, #fde047);
+      transition: width 0.08s linear;
+    }
+
+    .speed-badge {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: #fff;
+      background: rgba(8, 10, 18, 0.8);
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Icon Buttons */
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(12, 15, 26, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 15px;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      transform: translateY(-2px);
+    }
+
+    /* Touch Controls for Mobile & Tablet */
+    #touch-controls {
+      position: absolute;
+      bottom: 68px;
+      left: 0;
+      right: 0;
+      padding: 0 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    .touch-cluster {
+      display: flex;
+      gap: 14px;
+      pointer-events: auto;
+    }
+
+    .touch-btn {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: rgba(10, 13, 24, 0.65);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s, border-color 0.15s;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    .touch-btn:active, .touch-btn.pressed {
+      transform: scale(0.92);
+      background: rgba(0, 240, 255, 0.25);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .touch-btn.nitro-touch {
+      width: 74px;
+      height: 74px;
+      border-color: rgba(234, 179, 8, 0.55);
+      color: var(--gold-light);
+      flex-direction: column;
+      font-size: 18px;
+      gap: 2px;
+    }
+
+    .touch-btn.nitro-touch span {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .touch-btn.nitro-touch:active, .touch-btn.nitro-touch.pressed {
+      background: rgba(234, 179, 8, 0.3);
+      border-color: var(--gold-light);
+    }
+
+    /* Overlay Screens (Start, Pause, Garage, Game Over) */
+    .overlay-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: rgba(4, 5, 10, 0.82);
+      backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-y: auto;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      background: linear-gradient(160deg, rgba(16, 19, 32, 0.96), rgba(8, 10, 18, 0.98));
+      border: 1px solid rgba(234, 179, 8, 0.32);
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.85), 0 0 40px rgba(0, 240, 255, 0.08);
+      text-align: center;
+      animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-card.wide {
+      max-width: 780px;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.93) translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .title-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(234, 179, 8, 0.14);
+      border: 1px solid rgba(234, 179, 8, 0.4);
+      color: var(--gold-light);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .game-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(28px, 5vw, 44px);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: 0.04em;
+      background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 55%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .game-subtitle {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(13px, 2.5vw, 17px);
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      color: var(--cyan);
+      margin-bottom: 18px;
+    }
+
+    /* Premium Gradient Buttons */
+    .btn-primary {
+      width: 100%;
+      padding: 15px 24px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, #fde047 0%, #eab308 55%, #ca8a04 100%);
+      color: #05060a;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(234, 179, 8, 0.35);
+      transition: transform 0.2s, box-shadow 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px rgba(234, 179, 8, 0.5);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 13px 20px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(0, 240, 255, 0.14);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    /* Controls Guide Box */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0 22px;
+      text-align: center;
+    }
+
+    .control-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 10px 8px;
+    }
+
+    .key-cap {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: rgba(0, 240, 255, 0.14);
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      color: var(--cyan);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+
+    .control-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    /* Garage Cars Grid */
+    .garage-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+      text-align: left;
+    }
+
+    .car-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 14px;
+      transition: all 0.2s;
+    }
+
+    .car-item.selected {
+      border-color: var(--gold);
+      background: rgba(234, 179, 8, 0.08);
+      box-shadow: 0 0 25px rgba(234, 179, 8, 0.15);
+    }
+
+    .stat-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .stat-bar {
+      width: 55%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .stat-bar span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--gold-light));
+    }
+
+    .upgrade-panel {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .upgrade-btn {
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      border-radius: 14px;
+      padding: 10px 8px;
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .upgrade-btn:hover:not(:disabled) {
+      background: rgba(0, 240, 255, 0.2);
+    }
+
+    .upgrade-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Game Over Stats */
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0 22px;
+    }
+
+    .summary-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 16px;
+      padding: 12px 8px;
+    }
+
+    @media (min-width: 900px) {
+      #touch-controls {
+        opacity: 0.55;
+      }
+      #touch-controls:hover {
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="game-wrapper">
+    <!-- Main 3D Perspective Arcade Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Live Gameplay HUD -->
+    <div id="hud">
+      <div class="hud-group">
+        <div class="hud-pill cyan">
+          <i class="fa-solid fa-trophy" style="color: var(--cyan); font-size: 16px;"></i>
+          <div>
+            <span class="hud-label">Hisob</span>
+            <span id="hud-score" class="hud-val cyan-text">0</span>
+          </div>
+        </div>
+
+        <div class="hud-pill gold">
+          <i class="fa-solid fa-coins" style="color: var(--gold-light); font-size: 16px;"></i>
+          <div>
+            <span class="hud-label">Tangalar</span>
+            <span id="hud-coins" class="hud-val gold-text">0</span>
+          </div>
+        </div>
+
+        <div class="hud-pill">
+          <i class="fa-solid fa-crown" style="color: #a855f7; font-size: 15px;"></i>
+          <div>
+            <span class="hud-label">Rekord</span>
+            <span id="hud-highscore" class="hud-val">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <div id="shield-indicator" class="hud-pill hidden" style="border-color: #22c55e;">
+          <i class="fa-solid fa-shield-halved" style="color: #4ade80;"></i>
+          <span class="hud-val" style="font-size: 12px; color: #4ade80;">QALQON FAOL</span>
+        </div>
+
+        <button id="btn-sound" class="icon-btn" title="Ovozni yoqish/o‘chirish" onclick="toggleSound()">
+          <i id="icon-sound" class="fa-solid fa-volume-high"></i>
+        </button>
+        <button id="btn-pause" class="icon-btn" title="Pauza (Space)" onclick="togglePause()">
+          <i class="fa-solid fa-pause"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Speedometer & Nitro Gauge -->
+    <div id="bottom-telemetry">
+      <div class="speed-badge">
+        <span><i class="fa-solid fa-gauge-high" style="color: var(--cyan);"></i> <span id="hud-speed">0</span> KM/S</span>
+        <span style="color: rgba(255,255,255,0.25);">|</span>
+        <span style="color: var(--gold-light);">DARAJA <span id="hud-level">1</span></span>
+      </div>
+      <div class="nitro-bar-container">
+        <div id="nitro-fill" class="nitro-bar-fill"></div>
+      </div>
+    </div>
+
+    <!-- Responsive Touch Buttons for Mobile & Tablet -->
+    <div id="touch-controls">
+      <div class="touch-cluster">
+        <button id="touch-left" class="touch-btn" aria-label="Chapga">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button id="touch-right" class="touch-btn" aria-label="O'ngga">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+
+      <div class="touch-cluster">
+        <button id="touch-nitro" class="touch-btn nitro-touch" aria-label="Nitro">
+          <i class="fa-solid fa-fire-flame-curved"></i>
+          <span>NITRO</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 1. START SCREEN -->
+    <div id="start-screen" class="overlay-screen">
+      <div class="modal-card">
+        <div class="title-badge">
+          <i class="fa-solid fa-flag-checkered"></i> O‘ZBEKISTON TUNGI POYGASI
+        </div>
+        <h1 class="game-title">TURBO DRIFT UZ</h1>
+        <div class="game-subtitle">TOSHKENT KECHALARI</div>
+
+        <p style="font-size: 13px; color: var(--text-muted); line-height: 1.6;">
+          Toshkentning neon chiroqli tungi shoh ko‘chalarida superkaringizni boshqaring! Oltin tangalarni yig‘ing, mashinalar yonidan yaqin o‘tib <strong style="color: var(--cyan);">COMBO</strong> ball oling va rekord o‘rnating.
+        </p>
+
+        <div class="controls-grid">
+          <div class="control-box">
+            <span class="key-cap">◄ / ► yoki A / D</span>
+            <span class="control-desc">Chapga / O‘ngga burilish</span>
+          </div>
+          <div class="control-box">
+            <span class="key-cap">▲ / W / NITRO</span>
+            <span class="control-desc">Turbo Nitro tezlanish</span>
+          </div>
+          <div class="control-box">
+            <span class="key-cap">SPACE</span>
+            <span class="control-desc">O‘yinni to‘xtatish</span>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="startGame()">
+          <i class="fa-solid fa-play"></i> Boshlash
+        </button>
+
+        <div class="btn-row">
+          <button class="btn-secondary" onclick="openGarage()">
+            <i class="fa-solid fa-warehouse"></i> Garaj (<span id="start-car-name">Corvette Z06</span>)
+          </button>
+          <button class="btn-secondary" onclick="toggleSound()">
+            <i id="start-sound-icon" class="fa-solid fa-volume-high"></i> <span id="start-sound-text">Ovoz: Yoqilgan</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. PAUSE SCREEN -->
+    <div id="pause-screen" class="overlay-screen hidden">
+      <div class="modal-card">
+        <div class="title-badge"><i class="fa-solid fa-pause"></i> PAUZA</div>
+        <h2 class="game-title" style="font-size: 32px; margin-bottom: 18px;">O‘YIN TO‘XTATILDI</h2>
+
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <button class="btn-primary" onclick="togglePause()">
+            <i class="fa-solid fa-play"></i> Davom ettirish
+          </button>
+          <button class="btn-secondary" onclick="restartFromPause()">
+            <i class="fa-solid fa-rotate-right"></i> Qayta boshlash
+          </button>
+          <button class="btn-secondary" onclick="quitToMenu()">
+            <i class="fa-solid fa-house"></i> Bosh menyu
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. GARAGE & UPGRADES SCREEN -->
+    <div id="garage-screen" class="overlay-screen hidden">
+      <div class="modal-card wide">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 10px;">
+          <div style="text-align: left;">
+            <span class="title-badge" style="margin-bottom: 4px;"><i class="fa-solid fa-car-burst"></i> VIP AVTOPARK</span>
+            <h2 class="font-display" style="font-size: 24px; font-weight: 900;">GARAJ VA KUCHAYTIRISH</h2>
+          </div>
+          <div class="hud-pill gold">
+            <i class="fa-solid fa-coins" style="color: var(--gold-light);"></i>
+            <div>
+              <span class="hud-label">Balans</span>
+              <span id="garage-coins" class="hud-val gold-text">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="garage-cars-container" class="garage-grid">
+          <!-- Injected by JS -->
+        </div>
+
+        <!-- Tuning Upgrades -->
+        <div id="garage-upgrades-container" class="upgrade-panel">
+          <!-- Injected by JS -->
+        </div>
+
+        <div style="margin-top: 20px;">
+          <button class="btn-primary" onclick="closeGarage()">
+            <i class="fa-solid fa-check"></i> Tayyor — Poygaga qaytish
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. GAME OVER SCREEN -->
+    <div id="gameover-screen" class="overlay-screen hidden">
+      <div class="modal-card">
+        <div class="title-badge" style="background: rgba(255, 42, 85, 0.16); border-color: rgba(255, 42, 85, 0.45); color: #ff6b8b;">
+          <i class="fa-solid fa-burst"></i> TO‘QNASHUV!
+        </div>
+        <h2 class="game-title" style="font-size: 34px;">POYGA TUGADI</h2>
+        <p id="gameover-record-msg" style="font-size: 13px; color: var(--gold-light); font-weight: 700; margin-top: 4px;"></p>
+
+        <div class="summary-stats">
+          <div class="summary-box">
+            <span class="hud-label">Yakuniy hisob</span>
+            <span id="final-score" class="hud-val cyan-text" style="font-size: 20px;">0</span>
+          </div>
+          <div class="summary-box">
+            <span class="hud-label">Yig‘ilgan tanga</span>
+            <span id="final-coins" class="hud-val gold-text" style="font-size: 20px;">+0</span>
+          </div>
+          <div class="summary-box">
+            <span class="hud-label">Eng yaxshi rekord</span>
+            <span id="final-highscore" class="hud-val" style="font-size: 20px;">0</span>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="startGame()">
+          <i class="fa-solid fa-rotate-right"></i> Qayta o‘ynash
+        </button>
+
+        <div class="btn-row">
+          <button class="btn-secondary" onclick="openGarage()">
+            <i class="fa-solid fa-warehouse"></i> Garaj
+          </button>
+          <button class="btn-secondary" onclick="quitToMenu()">
+            <i class="fa-solid fa-house"></i> Bosh menyu
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================================
+       1. SYNTHESIZED WEB AUDIO SOUND ENGINE (ZERO EXTERNAL FILES NEEDED)
+       ============================================================================ */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+        this.engineOsc = null;
+        this.engineGain = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      startEngine() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx || this.engineOsc) return;
+
+        this.engineOsc = this.ctx.createOscillator();
+        this.engineGain = this.ctx.createGain();
+        const filter = this.ctx.createBiquadFilter();
+
+        this.engineOsc.type = 'sawtooth';
+        this.engineOsc.frequency.value = 55;
+
+        filter.type = 'lowpass';
+        filter.frequency.value = 240;
+
+        this.engineGain.gain.value = 0.045;
+
+        this.engineOsc.connect(filter);
+        filter.connect(this.engineGain);
+        this.engineGain.connect(this.ctx.destination);
+        this.engineOsc.start();
+      }
+
+      updateEnginePitch(speedRatio, isNitro) {
+        if (!this.engineOsc || !this.enabled || !this.ctx) return;
+        const targetFreq = 48 + speedRatio * 95 + (isNitro ? 42 : 0);
+        this.engineOsc.frequency.setTargetAtTime(targetFreq, this.ctx.currentTime, 0.08);
+        this.engineGain.gain.setTargetAtTime(isNitro ? 0.075 : 0.04, this.ctx.currentTime, 0.08);
+      }
+
+      stopEngine() {
+        if (this.engineOsc) {
+          try {
+            this.engineOsc.stop();
+            this.engineOsc.disconnect();
+          } catch (e) {}
+          this.engineOsc = null;
+          this.engineGain = null;
+        }
+      }
+
+      playCoin() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.exponentialRampToValueAtTime(1480, now + 0.11);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.17);
+      }
+
+      playNearMiss() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(760, now + 0.18);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.23);
+      }
+
+      playNitro() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.28);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.33);
+      }
+
+      playShield() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.setValueAtTime(660, now + 0.08);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.26);
+      }
+
+      playCrash() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        // White noise burst + low thud
+        const bufferSize = this.ctx.sampleRate * 0.4;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.12));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 600;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.32, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    /* ============================================================================
+       2. SUPERCARS & PERSISTENT SAVE DATA (LOCALSTORAGE)
+       ============================================================================ */
+    const SUPER_CARS = [
+      {
+        id: 'corvette',
+        name: 'Chevrolet Corvette Z06',
+        color: '#eab308',
+        accent: '#fde047',
+        price: 0,
+        baseSpeed: 72,
+        baseHandling: 75,
+        baseNitro: 70
+      },
+      {
+        id: 'byd',
+        name: 'BYD Yangwang U9',
+        color: '#00d8f6',
+        accent: '#67e8f9',
+        price: 250,
+        baseSpeed: 82,
+        baseHandling: 80,
+        baseNitro: 85
+      },
+      {
+        id: 'bmw',
+        name: 'BMW M4 CSL Carbon',
+        color: '#e2e8f0',
+        accent: '#38bdf8',
+        price: 550,
+        baseSpeed: 88,
+        baseHandling: 90,
+        baseNitro: 84
+      },
+      {
+        id: 'porsche',
+        name: 'Porsche 911 GT3 RS',
+        color: '#ff2a55',
+        accent: '#fde047',
+        price: 1000,
+        baseSpeed: 96,
+        baseHandling: 95,
+        baseNitro: 94
+      }
+    ];
+
+    const SAVE_KEY = 'turbo_drift_uz_save_v1';
+    let saveData = {
+      coins: 120,
+      highScore: 0,
+      unlockedCars: ['corvette'],
+      selectedCar: 'corvette',
+      upgrades: {
+        speed: 1,
+        handling: 1,
+        nitro: 1
+      }
+    };
+
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          saveData = { ...saveData, ...parsed, upgrades: { ...saveData.upgrades, ...(parsed.upgrades || {}) } };
+        }
+      } catch (e) {}
+    }
+
+    function persistSave() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
+      } catch (e) {}
+    }
+
+    loadSave();
+
+    /* ============================================================================
+       3. CANVAS 3D PERSPECTIVE ROAD & GAMEPLAY ENGINE
+       ============================================================================ */
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let W = window.innerWidth;
+    let H = window.innerHeight;
+
+    function resizeCanvas() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // Game State
+    const game = {
+      status: 'start', // 'start' | 'playing' | 'paused' | 'gameover'
+      score: 0,
+      runCoins: 0,
+      distance: 0,
+      level: 1,
+      speed: 0,
+      baseMaxSpeed: 18,
+      nitro: 100,
+      nitroActive: false,
+      shieldTimer: 0,
+      combo: 0,
+      comboTimer: 0,
+      shake: 0,
+      roadOffset: 0,
+      player: {
+        x: 0, // Normalized lane position from -1.0 to +1.0
+        vx: 0,
+        tilt: 0
+      },
+      keys: {
+        left: false,
+        right: false,
+        nitro: false
+      },
+      obstacles: [],
+      pickups: [],
+      particles: [],
+      skidMarks: [],
+      floatingTexts: [],
+      scenery: [],
+      spawnTimer: 0,
+      pickupTimer: 0
+    };
+
+    function getActiveCar() {
+      return SUPER_CARS.find(c => c.id === saveData.selectedCar) || SUPER_CARS[0];
+    }
+
+    // Initialize Roadside City Skyline & Neon Light Poles
+    function initScenery() {
+      game.scenery = [];
+      for (let i = 0; i < 18; i++) {
+        const z = i / 18;
+        game.scenery.push({
+          z,
+          side: -1,
+          height: 90 + Math.random() * 140,
+          width: 45 + Math.random() * 35,
+          hue: Math.random() > 0.5 ? '#00f0ff' : '#eab308'
+        });
+        game.scenery.push({
+          z,
+          side: 1,
+          height: 90 + Math.random() * 140,
+          width: 45 + Math.random() * 35,
+          hue: Math.random() > 0.5 ? '#ff2a55' : '#00f0ff'
+        });
+      }
+    }
+    initScenery();
+
+    // 3D Perspective Projection Helper (z: 0 = horizon, 1 = camera)
+    function project(normX, z) {
+      const horizonY = H * 0.34;
+      const groundY = H * 0.94;
+      const persp = Math.pow(z, 1.55);
+      const y = horizonY + (groundY - horizonY) * persp;
+      const roadHalfWidth = (W * 0.055) + (Math.min(W * 0.43, 340)) * persp;
+      const x = W * 0.5 + normX * roadHalfWidth;
+      const scale = 0.14 + 0.96 * persp;
+      return { x, y, roadHalfWidth, scale };
+    }
+
+    /* ============================================================================
+       4. INPUT HANDLING (KEYBOARD + TOUCH)
+       ============================================================================ */
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') game.keys.left = true;
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') game.keys.right = true;
+      if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'ShiftLeft') game.keys.nitro = true;
+      if (e.code === 'Space') {
+        if (game.status === 'playing' || game.status === 'paused') {
+          e.preventDefault();
+          togglePause();
+        }
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') game.keys.left = false;
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') game.keys.right = false;
+      if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'ShiftLeft') game.keys.nitro = false;
+    });
+
+    function bindTouchButton(btnId, keyName) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      const press = (e) => {
+        e.preventDefault();
+        game.keys[keyName] = true;
+        btn.classList.add('pressed');
+      };
+      const release = (e) => {
+        e.preventDefault();
+        game.keys[keyName] = false;
+        btn.classList.remove('pressed');
+      };
+      btn.addEventListener('touchstart', press, { passive: false });
+      btn.addEventListener('touchend', release, { passive: false });
+      btn.addEventListener('touchcancel', release, { passive: false });
+      btn.addEventListener('mousedown', press);
+      btn.addEventListener('mouseup', release);
+      btn.addEventListener('mouseleave', release);
+    }
+
+    bindTouchButton('touch-left', 'left');
+    bindTouchButton('touch-right', 'right');
+    bindTouchButton('touch-nitro', 'nitro');
+
+    /* ============================================================================
+       5. GAMEPLAY LIFECYCLE & ACTIONS
+       ============================================================================ */
+    function startGame() {
+      const car = getActiveCar();
+      game.status = 'playing';
+      game.score = 0;
+      game.runCoins = 0;
+      game.distance = 0;
+      game.level = 1;
+      game.speed = 11;
+      game.baseMaxSpeed = 16 + (car.baseSpeed - 70) * 0.14 + (saveData.upgrades.speed - 1) * 1.1;
+      game.nitro = 100;
+      game.nitroActive = false;
+      game.shieldTimer = 0;
+      game.combo = 0;
+      game.comboTimer = 0;
+      game.shake = 0;
+      game.player.x = 0;
+      game.player.vx = 0;
+      game.player.tilt = 0;
+      game.obstacles = [];
+      game.pickups = [];
+      game.particles = [];
+      game.skidMarks = [];
+      game.floatingTexts = [];
+      game.spawnTimer = 0.5;
+      game.pickupTimer = 0.8;
+
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('pause-screen').classList.add('hidden');
+      document.getElementById('garage-screen').classList.add('hidden');
+      document.getElementById('gameover-screen').classList.add('hidden');
+
+      updateHUD();
+      sound.startEngine();
+    }
+
+    function togglePause() {
+      if (game.status === 'playing') {
+        game.status = 'paused';
+        sound.stopEngine();
+        document.getElementById('pause-screen').classList.remove('hidden');
+      } else if (game.status === 'paused') {
+        game.status = 'playing';
+        document.getElementById('pause-screen').classList.add('hidden');
+        sound.startEngine();
+      }
+    }
+
+    function restartFromPause() {
+      document.getElementById('pause-screen').classList.add('hidden');
+      startGame();
+    }
+
+    function quitToMenu() {
+      game.status = 'start';
+      sound.stopEngine();
+      document.getElementById('pause-screen').classList.add('hidden');
+      document.getElementById('gameover-screen').classList.add('hidden');
+      document.getElementById('garage-screen').classList.add('hidden');
+      document.getElementById('start-screen').classList.remove('hidden');
+      updateHUD();
+    }
+
+    function triggerGameOver() {
+      game.status = 'gameover';
+      game.shake = 18;
+      sound.stopEngine();
+      sound.playCrash();
+
+      // Explosion sparks
+      const pProj = project(game.player.x, 0.86);
+      for (let i = 0; i < 45; i++) {
+        game.particles.push({
+          x: pProj.x,
+          y: pProj.y - 18,
+          vx: (Math.random() - 0.5) * 14,
+          vy: (Math.random() - 0.8) * 12,
+          life: 1,
+          color: Math.random() > 0.4 ? '#fde047' : '#ff2a55',
+          size: 3 + Math.random() * 4
+        });
+      }
+
+      const finalScore = Math.floor(game.score);
+      saveData.coins += game.runCoins;
+      let isNewRecord = false;
+      if (finalScore > saveData.highScore) {
+        saveData.highScore = finalScore;
+        isNewRecord = true;
+      }
+      persistSave();
+      updateHUD();
+
+      document.getElementById('final-score').textContent = finalScore.toLocaleString();
+      document.getElementById('final-coins').textContent = `+${game.runCoins}`;
+      document.getElementById('final-highscore').textContent = saveData.highScore.toLocaleString();
+      document.getElementById('gameover-record-msg').textContent = isNewRecord
+        ? '🏆 TABRIKLAYMIZ! YANGI REKORD O‘RNATDINGIZ!'
+        : `Bosib o‘tilgan masofa: ${(game.distance / 100).toFixed(1)} km`;
+
+      setTimeout(() => {
+        document.getElementById('gameover-screen').classList.remove('hidden');
+      }, 550);
+    }
+
+    function toggleSound() {
+      sound.enabled = !sound.enabled;
+      const iconClass = sound.enabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
+      document.getElementById('icon-sound').className = iconClass;
+      document.getElementById('start-sound-icon').className = iconClass;
+      document.getElementById('start-sound-text').textContent = sound.enabled ? 'Ovoz: Yoqilgan' : 'Ovoz: O‘chirilgan';
+      if (!sound.enabled) {
+        sound.stopEngine();
+      } else if (game.status === 'playing') {
+        sound.startEngine();
+      }
+    }
+
+    /* ============================================================================
+       6. GARAGE & UPGRADES UI
+       ============================================================================ */
+    function openGarage() {
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('gameover-screen').classList.add('hidden');
+      document.getElementById('garage-screen').classList.remove('hidden');
+      renderGarage();
+    }
+
+    function closeGarage() {
+      document.getElementById('garage-screen').classList.add('hidden');
+      document.getElementById('start-screen').classList.remove('hidden');
+      updateHUD();
+    }
+
+    function renderGarage() {
+      document.getElementById('garage-coins').textContent = saveData.coins.toLocaleString();
+      const container = document.getElementById('garage-cars-container');
+
+      container.innerHTML = SUPER_CARS.map(car => {
+        const unlocked = saveData.unlockedCars.includes(car.id);
+        const selected = saveData.selectedCar === car.id;
+        return `
+          <div class="car-item ${selected ? 'selected' : ''}">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span style="width:24px; height:10px; border-radius:4px; background:${car.color}; display:inline-block; box-shadow: 0 0 10px ${car.color};"></span>
+              <span style="font-size:10px; font-weight:800; color:${selected ? 'var(--gold-light)' : 'var(--text-muted)'};">
+                ${selected ? 'TANLANGAN' : (unlocked ? 'OCHIQ' : `${car.price} TANGA`)}
+              </span>
+            </div>
+            <h4 style="font-size:14px; font-weight:800; color:#fff; margin-bottom:8px;">${car.name}</h4>
+
+            <div class="stat-line"><span>Tezlik</span><div class="stat-bar"><span style="width:${car.baseSpeed}%"></span></div></div>
+            <div class="stat-line"><span>Boshqaruv</span><div class="stat-bar"><span style="width:${car.baseHandling}%"></span></div></div>
+            <div class="stat-line"><span>Nitro</span><div class="stat-bar"><span style="width:${car.baseNitro}%"></span></div></div>
+
+            <div style="margin-top:12px;">
+              ${selected
+                ? `<button class="btn-secondary" style="padding:8px; font-size:11px; border-color:var(--gold); color:var(--gold-light);" disabled>Faol mashina</button>`
+                : unlocked
+                  ? `<button class="btn-secondary" style="padding:8px; font-size:11px;" onclick="selectGarageCar('${car.id}')">Tanlash</button>`
+                  : `<button class="btn-primary" style="padding:8px; font-size:11px;" ${saveData.coins < car.price ? 'disabled style="opacity:0.45; cursor:not-allowed;"' : ''} onclick="buyGarageCar('${car.id}')">Sotib olish (${car.price})</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Render Upgrades
+      const upgContainer = document.getElementById('garage-upgrades-container');
+      const upgItems = [
+        { key: 'speed', label: 'Dvigatel (Tezlik)', icon: 'fa-gauge-high' },
+        { key: 'handling', label: 'Shassi (Drift)', icon: 'fa-dharmachakra' },
+        { key: 'nitro', label: 'Turbo Nitro', icon: 'fa-fire' }
+      ];
+
+      upgContainer.innerHTML = upgItems.map(u => {
+        const lvl = saveData.upgrades[u.key];
+        const cost = lvl * 120;
+        const isMax = lvl >= 5;
+        return `
+          <button class="upgrade-btn" ${isMax || saveData.coins < cost ? 'disabled' : ''} onclick="buyUpgrade('${u.key}')">
+            <i class="fa-solid ${u.icon}" style="color: var(--cyan); font-size: 16px; margin-bottom: 4px;"></i>
+            <div style="font-size: 11px; font-weight: 700;">${u.label}</div>
+            <div style="font-size: 10px; color: var(--gold-light); margin-top: 2px;">
+              ${isMax ? 'MAKSIMAL (5/5)' : `Daraja ${lvl}/5 • ${cost} tanga`}
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.selectGarageCar = function (carId) {
+      saveData.selectedCar = carId;
+      persistSave();
+      renderGarage();
+    };
+
+    window.buyGarageCar = function (carId) {
+      const car = SUPER_CARS.find(c => c.id === carId);
+      if (!car || saveData.coins < car.price) return;
+      saveData.coins -= car.price;
+      saveData.unlockedCars.push(car.id);
+      saveData.selectedCar = car.id;
+      persistSave();
+      sound.playCoin();
+      renderGarage();
+    };
+
+    window.buyUpgrade = function (key) {
+      const lvl = saveData.upgrades[key];
+      const cost = lvl * 120;
+      if (lvl >= 5 || saveData.coins < cost) return;
+      saveData.coins -= cost;
+      saveData.upgrades[key] = lvl + 1;
+      persistSave();
+      sound.playCoin();
+      renderGarage();
+    };
+
+    /* ============================================================================
+       7. SPAWNING, COLLISIONS & PHYSICS UPDATE
+       ============================================================================ */
+    const LANES = [-0.66, 0, 0.66];
+    const TRAFFIC_COLORS = ['#3b82f6', '#a855f7', '#ec4899', '#10b981', '#f97316', '#cbd5e1'];
+
+    function spawnTrafficWave() {
+      // Choose 1 or 2 lanes so there is always a clear path
+      const shuffled = [...LANES].sort(() => Math.random() - 0.5);
+      const count = game.level >= 3 && Math.random() > 0.45 ? 2 : 1;
+
+      for (let i = 0; i < count; i++) {
+        game.obstacles.push({
+          laneX: shuffled[i],
+          z: 0.01,
+          speedFactor: 0.35 + Math.random() * 0.25,
+          color: TRAFFIC_COLORS[Math.floor(Math.random() * TRAFFIC_COLORS.length)],
+          nearMissed: false,
+          isTruck: Math.random() > 0.72
+        });
+      }
+    }
+
+    function spawnPickup() {
+      const laneX = LANES[Math.floor(Math.random() * LANES.length)];
+      const rand = Math.random();
+      let type = 'coin';
+      if (rand > 0.88) type = 'shield';
+      else if (rand > 0.72) type = 'nitro';
+
+      game.pickups.push({
+        laneX,
+        z: 0.01,
+        type,
+        bobPhase: Math.random() * Math.PI * 2
+      });
+    }
+
+    function addFloatingText(x, y, text, color) {
+      game.floatingTexts.push({ x, y, text, color, life: 1.0 });
+    }
+
+    function updateSimulation(dt) {
+      const car = getActiveCar();
+
+      // Demo background cruise when on start screen
+      if (game.status !== 'playing') {
+        game.roadOffset = (game.roadOffset + dt * 0.45) % 1;
+        game.scenery.forEach(s => {
+          s.z += dt * 0.28;
+          if (s.z > 1.08) s.z -= 1.08;
+        });
+        return;
+      }
+
+      // Level & Difficulty Progression
+      game.distance += game.speed * dt * 12;
+      game.level = 1 + Math.floor(game.distance / 2800);
+
+      // Nitro Boost Logic
+      const nitroDrainRate = Math.max(16, 28 - (car.baseNitro - 70) * 0.25 - (saveData.upgrades.nitro - 1) * 2.2);
+      if (game.keys.nitro && game.nitro > 4) {
+        if (!game.nitroActive) sound.playNitro();
+        game.nitroActive = true;
+        game.nitro = Math.max(0, game.nitro - nitroDrainRate * dt);
+      } else {
+        game.nitroActive = false;
+        game.nitro = Math.min(100, game.nitro + 8.5 * dt);
+      }
+
+      // Speed Calculation
+      const levelBonus = (game.level - 1) * 1.35;
+      const targetSpeed = (game.baseMaxSpeed + levelBonus) * (game.nitroActive ? 1.48 : 1.0);
+      game.speed += (targetSpeed - game.speed) * Math.min(1, dt * 4.5);
+
+      // Score accumulation
+      game.score += game.speed * dt * (game.nitroActive ? 4.2 : 2.2);
+
+      // Steering & Drift Physics
+      const handlingPower = 3.2 + (car.baseHandling - 70) * 0.03 + (saveData.upgrades.handling - 1) * 0.25;
+      let steerInput = 0;
+      if (game.keys.left) steerInput -= 1;
+      if (game.keys.right) steerInput += 1;
+
+      game.player.vx += (steerInput * handlingPower - game.player.vx) * Math.min(1, dt * 12);
+      game.player.x += game.player.vx * dt;
+      game.player.x = Math.max(-0.92, Math.min(0.92, game.player.x));
+      game.player.tilt += (steerInput * 0.14 - game.player.tilt) * Math.min(1, dt * 10);
+
+      // Tire Skid Marks when drifting sharply
+      const playerProj = project(game.player.x, 0.86);
+      if (Math.abs(steerInput) > 0 && Math.abs(game.player.vx) > 1.1) {
+        game.skidMarks.push({
+          x1: playerProj.x - 24 * playerProj.scale,
+          x2: playerProj.x + 24 * playerProj.scale,
+          y: playerProj.y + 8,
+          alpha: 0.45
+        });
+      }
+      game.skidMarks.forEach(m => {
+        m.y += game.speed * dt * 26;
+        m.alpha -= dt * 0.85;
+      });
+      game.skidMarks = game.skidMarks.filter(m => m.alpha > 0 && m.y < H + 30);
+
+      // Nitro Exhaust Flame Particles
+      if (game.nitroActive) {
+        for (let i = 0; i < 2; i++) {
+          game.particles.push({
+            x: playerProj.x + (i === 0 ? -14 : 14) * playerProj.scale,
+            y: playerProj.y + 6,
+            vx: (Math.random() - 0.5) * 1.5,
+            vy: 4 + Math.random() * 4,
+            life: 0.55,
+            color: Math.random() > 0.4 ? '#00f0ff' : '#fde047',
+            size: 4 + Math.random() * 4
+          });
+        }
+      }
+
+      // Shield & Combo Timers
+      if (game.shieldTimer > 0) game.shieldTimer = Math.max(0, game.shieldTimer - dt);
+      if (game.comboTimer > 0) {
+        game.comboTimer -= dt;
+        if (game.comboTimer <= 0) game.combo = 0;
+      }
+
+      // Road & Scenery Scroll
+      const zSpeed = (game.speed / 24) * dt;
+      game.roadOffset = (game.roadOffset + zSpeed * 3.2) % 1;
+      game.scenery.forEach(s => {
+        s.z += zSpeed * 0.92;
+        if (s.z > 1.08) {
+          s.z -= 1.08;
+          s.height = 90 + Math.random() * 140;
+        }
+      });
+
+      // Spawn Traffic & Pickups
+      game.spawnTimer -= dt;
+      if (game.spawnTimer <= 0) {
+        spawnTrafficWave();
+        game.spawnTimer = Math.max(0.58, 1.35 - game.level * 0.08);
+      }
+
+      game.pickupTimer -= dt;
+      if (game.pickupTimer <= 0) {
+        spawnPickup();
+        game.pickupTimer = 0.72;
+      }
+
+      // Update Traffic Obstacles & Check Collisions / Near Misses
+      for (let i = game.obstacles.length - 1; i >= 0; i--) {
+        const obs = game.obstacles[i];
+        obs.z += zSpeed * (1.0 - obs.speedFactor * 0.35);
+
+        // Collision window around player's Z (0.81 to 0.91)
+        if (obs.z >= 0.80 && obs.z <= 0.91) {
+          const dx = Math.abs(obs.laneX - game.player.x);
+          if (dx < 0.25) {
+            // Hit!
+            if (game.shieldTimer > 0) {
+              game.shieldTimer = 0;
+              game.shake = 10;
+              sound.playCrash();
+              addFloatingText(playerProj.x, playerProj.y - 45, 'QALQON HIMOYA QILDI!', '#4ade80');
+              game.obstacles.splice(i, 1);
+              continue;
+            } else {
+              triggerGameOver();
+              return;
+            }
+          } else if (dx < 0.44 && !obs.nearMissed) {
+            // Near Miss Bonus!
+            obs.nearMissed = true;
+            game.combo += 1;
+            game.comboTimer = 3.0;
+            const bonus = 150 * game.combo;
+            game.score += bonus;
+            game.nitro = Math.min(100, game.nitro + 12);
+            sound.playNearMiss();
+            addFloatingText(playerProj.x, playerProj.y - 50, `YAQIN O‘TISH x${game.combo}! +${bonus}`, '#00f0ff');
+          }
+        }
+
+        if (obs.z > 1.12) {
+          game.obstacles.splice(i, 1);
+        }
+      }
+
+      // Update Pickups (Coins, Nitro, Shield)
+      for (let i = game.pickups.length - 1; i >= 0; i--) {
+        const p = game.pickups[i];
+        p.z += zSpeed;
+        p.bobPhase += dt * 6;
+
+        if (p.z >= 0.79 && p.z <= 0.92 && Math.abs(p.laneX - game.player.x) < 0.28) {
+          if (p.type === 'coin') {
+            game.runCoins += 10;
+            game.score += 50;
+            sound.playCoin();
+            addFloatingText(playerProj.x, playerProj.y - 35, '+10 TANGA', '#fde047');
+          } else if (p.type === 'nitro') {
+            game.nitro = Math.min(100, game.nitro + 45);
+            game.score += 100;
+            sound.playNitro();
+            addFloatingText(playerProj.x, playerProj.y - 35, '+45% NITRO!', '#00f0ff');
+          } else if (p.type === 'shield') {
+            game.shieldTimer = 8.0;
+            game.score += 120;
+            sound.playShield();
+            addFloatingText(playerProj.x, playerProj.y - 35, 'QALQON OLINDI!', '#4ade80');
+          }
+          game.pickups.splice(i, 1);
+          continue;
+        }
+
+        if (p.z > 1.12) {
+          game.pickups.splice(i, 1);
+        }
+      }
+
+      // Update Particles & Floating Texts
+      game.particles.forEach(pt => {
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.life -= dt * 1.8;
+      });
+      game.particles = game.particles.filter(pt => pt.life > 0);
+
+      game.floatingTexts.forEach(ft => {
+        ft.y -= dt * 42;
+        ft.life -= dt * 1.15;
+      });
+      game.floatingTexts = game.floatingTexts.filter(ft => ft.life > 0);
+
+      if (game.shake > 0) game.shake = Math.max(0, game.shake - dt * 45);
+
+      // Update Engine Audio & HUD
+      sound.updateEnginePitch(game.speed / 30, game.nitroActive);
+      updateHUD();
+    }
+
+    function updateHUD() {
+      document.getElementById('hud-score').textContent = Math.floor(game.score).toLocaleString();
+      document.getElementById('hud-coins').textContent = (saveData.coins + game.runCoins).toLocaleString();
+      document.getElementById('hud-highscore').textContent = Math.max(saveData.highScore, Math.floor(game.score)).toLocaleString();
+      document.getElementById('hud-speed').textContent = game.status === 'playing' ? Math.round(game.speed * 13.5) : 0;
+      document.getElementById('hud-level').textContent = game.level;
+      document.getElementById('nitro-fill').style.width = `${game.nitro}%`;
+      document.getElementById('start-car-name').textContent = getActiveCar().name.split(' ').slice(0, 2).join(' ');
+
+      const shieldBadge = document.getElementById('shield-indicator');
+      if (game.shieldTimer > 0 && game.status === 'playing') {
+        shieldBadge.classList.remove('hidden');
+      } else {
+        shieldBadge.classList.add('hidden');
+      }
+    }
+
+    /* ============================================================================
+       8. HIGH-CONTRAST 3D PERSPECTIVE RENDERER
+       ============================================================================ */
+    function drawScene() {
+      ctx.save();
+
+      // Screen shake on impact or extreme nitro
+      if (game.shake > 0) {
+        ctx.translate((Math.random() - 0.5) * game.shake, (Math.random() - 0.5) * game.shake);
+      } else if (game.nitroActive && game.status === 'playing') {
+        ctx.translate((Math.random() - 0.5) * 2.2, (Math.random() - 0.5) * 2.2);
+      }
+
+      const horizonY = H * 0.34;
+
+      // 1. Night Sky & Tashkent TV Tower Silhouette
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+      skyGrad.addColorStop(0, '#04050c');
+      skyGrad.addColorStop(0.65, '#0b1024');
+      skyGrad.addColorStop(1, '#161b36');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, horizonY + 2);
+
+      // Glowing Horizon Sun / Moon Aura
+      const glowGrad = ctx.createRadialGradient(W * 0.5, horizonY, 8, W * 0.5, horizonY, W * 0.36);
+      glowGrad.addColorStop(0, 'rgba(0, 240, 255, 0.28)');
+      glowGrad.addColorStop(0.45, 'rgba(234, 179, 8, 0.12)');
+      glowGrad.addColorStop(1, 'rgba(5, 6, 10, 0)');
+      ctx.fillStyle = glowGrad;
+      ctx.fillRect(0, 0, W, horizonY + 20);
+
+      // Stylized Tashkent Tower on Horizon
+      const tx = W * 0.5;
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(tx - 14, horizonY);
+      ctx.lineTo(tx - 3, horizonY - 82);
+      ctx.lineTo(tx, horizonY - 125);
+      ctx.lineTo(tx + 3, horizonY - 82);
+      ctx.lineTo(tx + 14, horizonY);
+      ctx.stroke();
+
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(tx, horizonY - 76, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 2. Ground & 3D Perspective Asphalt Highway
+      const groundGrad = ctx.createLinearGradient(0, horizonY, 0, H);
+      groundGrad.addColorStop(0, '#070912');
+      groundGrad.addColorStop(1, '#040508');
+      ctx.fillStyle = groundGrad;
+      ctx.fillRect(0, horizonY, W, H - horizonY);
+
+      const topLeft = project(-1, 0);
+      const topRight = project(1, 0);
+      const botLeft = project(-1, 1.05);
+      const botRight = project(1, 1.05);
+
+      // Asphalt Polygon
+      const roadGrad = ctx.createLinearGradient(0, horizonY, 0, H);
+      roadGrad.addColorStop(0, '#0e111d');
+      roadGrad.addColorStop(1, '#161a29');
+      ctx.fillStyle = roadGrad;
+      ctx.beginPath();
+      ctx.moveTo(topLeft.x, topLeft.y);
+      ctx.lineTo(topRight.x, topRight.y);
+      ctx.lineTo(botRight.x, botRight.y);
+      ctx.lineTo(botLeft.x, botLeft.y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Glowing Neon Road Curbs (Gold & Cyan)
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#eab308';
+      ctx.beginPath();
+      ctx.moveTo(topLeft.x, topLeft.y);
+      ctx.lineTo(botLeft.x, botLeft.y);
+      ctx.moveTo(topRight.x, topRight.y);
+      ctx.lineTo(botRight.x, botRight.y);
+      ctx.stroke();
+
+      // Animated 3-Lane Dashed Dividers
+      const numStripes = 14;
+      for (let i = 0; i < numStripes; i++) {
+        const z1 = ((i + game.roadOffset) / numStripes);
+        const z2 = ((i + 0.48 + game.roadOffset) / numStripes);
+        if (z1 > 1.05) continue;
+
+        [-0.33, 0.33].forEach(laneDiv => {
+          const p1 = project(laneDiv, z1);
+          const p2 = project(laneDiv, Math.min(1.05, z2));
+          ctx.strokeStyle = `rgba(0, 240, 255, ${0.15 + z1 * 0.65})`;
+          ctx.lineWidth = Math.max(1.5, 4.5 * p1.scale);
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+        });
+      }
+
+      // 3. Roadside City Buildings & Neon Streetlights (sorted back-to-front)
+      const sortedScenery = [...game.scenery].sort((a, b) => a.z - b.z);
+      sortedScenery.forEach(s => {
+        const p = project(s.side * 1.24, s.z);
+        const bw = s.width * p.scale * 1.4;
+        const bh = s.height * p.scale * 1.4;
+        const bx = s.side < 0 ? p.x - bw - 12 * p.scale : p.x + 12 * p.scale;
+        const by = p.y - bh;
+
+        ctx.fillStyle = '#090c18';
+        ctx.fillRect(bx, by, bw, bh);
+        ctx.strokeStyle = s.hue;
+        ctx.lineWidth = Math.max(1, 1.5 * p.scale);
+        ctx.strokeRect(bx, by, bw, bh);
+
+        // Streetlight pole
+        const poleX = s.side < 0 ? p.x - 6 * p.scale : p.x + 6 * p.scale;
+        const poleH = 68 * p.scale;
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = Math.max(1, 2.5 * p.scale);
+        ctx.beginPath();
+        ctx.moveTo(poleX, p.y);
+        ctx.lineTo(poleX, p.y - poleH);
+        ctx.lineTo(poleX + (s.side < 0 ? 14 : -14) * p.scale, p.y - poleH);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(poleX + (s.side < 0 ? 14 : -14) * p.scale, p.y - poleH, Math.max(1.5, 3.2 * p.scale), 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 4. Tire Skid Marks
+      game.skidMarks.forEach(m => {
+        ctx.fillStyle = `rgba(15, 23, 42, ${m.alpha})`;
+        ctx.fillRect(m.x1 - 3, m.y, 6, 10);
+        ctx.fillRect(m.x2 - 3, m.y, 6, 10);
+      });
+
+      // 5. Render Pickups & Traffic Cars sorted by Z (back-to-front)
+      const renderables = [
+        ...game.pickups.map(p => ({ kind: 'pickup', z: p.z, data: p })),
+        ...game.obstacles.map(o => ({ kind: 'obstacle', z: o.z, data: o }))
+      ].sort((a, b) => a.z - b.z);
+
+      renderables.forEach(item => {
+        if (item.kind === 'pickup') {
+          drawPickup(item.data);
+        } else {
+          drawTrafficCar(item.data);
+        }
+      });
+
+      // 6. Render Player's Luxury Supercar
+      drawPlayerCar();
+
+      // 7. Particles & Floating Score Popups
+      game.particles.forEach(pt => {
+        ctx.globalAlpha = Math.max(0, pt.life);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      game.floatingTexts.forEach(ft => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.life);
+        ctx.font = '800 15px "Orbitron", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = ft.color;
+        ctx.shadowColor = ft.color;
+        ctx.shadowBlur = 10;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      });
+
+      // Nitro Speed Lines at Screen Edges
+      if (game.nitroActive && game.status === 'playing') {
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.25)';
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 14; i++) {
+          const sx = i % 2 === 0 ? Math.random() * W * 0.22 : W - Math.random() * W * 0.22;
+          const sy = Math.random() * H;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx + (sx < W / 2 ? -25 : 25), sy + 65);
+          ctx.stroke();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function drawPickup(p) {
+      const proj = project(p.laneX, p.z);
+      const bob = Math.sin(p.bobPhase) * 6 * proj.scale;
+      const r = 16 * proj.scale;
+      const y = proj.y - r - 6 * proj.scale + bob;
+
+      ctx.save();
+      if (p.type === 'coin') {
+        ctx.fillStyle = '#fde047';
+        ctx.shadowColor = '#eab308';
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(proj.x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ca8a04';
+        ctx.lineWidth = Math.max(1.5, 2.5 * proj.scale);
+        ctx.stroke();
+
+        ctx.fillStyle = '#854d0e';
+        ctx.font = `900 ${Math.max(8, Math.round(13 * proj.scale))}px "Orbitron"`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('UZ', proj.x, y + 1);
+      } else if (p.type === 'nitro') {
+        ctx.fillStyle = '#00f0ff';
+        ctx.shadowColor = '#00f0ff';
+        ctx.shadowBlur = 16;
+        ctx.fillRect(proj.x - r * 0.65, y - r, r * 1.3, r * 2);
+        ctx.fillStyle = '#05060a';
+        ctx.font = `900 ${Math.max(8, Math.round(12 * proj.scale))}px "Orbitron"`;
+        ctx.textAlign = 'center';
+        ctx.fillText('N2O', proj.x, y + 4 * proj.scale);
+      } else {
+        ctx.fillStyle = '#22c55e';
+        ctx.shadowColor = '#4ade80';
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.arc(proj.x, y, r * 1.05, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#052e16';
+        ctx.font = `900 ${Math.max(8, Math.round(13 * proj.scale))}px "Orbitron"`;
+        ctx.textAlign = 'center';
+        ctx.fillText('S', proj.x, y + 4 * proj.scale);
+      }
+      ctx.restore();
+    }
+
+    function drawTrafficCar(obs) {
+      const proj = project(obs.laneX, obs.z);
+      const s = proj.scale;
+      const cw = (obs.isTruck ? 74 : 66) * s;
+      const ch = (obs.isTruck ? 46 : 32) * s;
+      const x = proj.x - cw / 2;
+      const y = proj.y - ch;
+
+      ctx.save();
+      // Shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.55)';
+      ctx.fillRect(x - 4 * s, proj.y - 4 * s, cw + 8 * s, 7 * s);
+
+      // Lower Body
+      ctx.fillStyle = obs.color;
+      ctx.beginPath();
+      ctx.roundRect(x, y + ch * 0.35, cw, ch * 0.65, 6 * s);
+      ctx.fill();
+
+      // Cabin Roof
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.roundRect(x + cw * 0.14, y, cw * 0.72, ch * 0.45, 5 * s);
+      ctx.fill();
+
+      // Red Taillights
+      ctx.fillStyle = '#ff1e42';
+      ctx.shadowColor = '#ff1e42';
+      ctx.shadowBlur = 10 * s;
+      ctx.fillRect(x + 4 * s, y + ch * 0.55, 13 * s, 5 * s);
+      ctx.fillRect(x + cw - 17 * s, y + ch * 0.55, 13 * s, 5 * s);
+      ctx.restore();
+    }
+
+    function drawPlayerCar() {
+      const car = getActiveCar();
+      const proj = project(game.player.x, 0.86);
+      const s = proj.scale * 1.12;
+      const cw = 78 * s;
+      const ch = 34 * s;
+
+      ctx.save();
+      ctx.translate(proj.x, proj.y);
+      ctx.rotate(game.player.tilt);
+
+      // Underglow Aura
+      const glowColor = game.shieldTimer > 0 ? 'rgba(74, 222, 128, 0.45)' : (game.nitroActive ? 'rgba(0, 240, 255, 0.5)' : 'rgba(234, 179, 8, 0.25)');
+      ctx.fillStyle = glowColor;
+      ctx.beginPath();
+      ctx.ellipse(0, 2 * s, cw * 0.65, 12 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Rear Tires
+      ctx.fillStyle = '#090a0f';
+      ctx.fillRect(-cw * 0.52, -12 * s, 12 * s, 15 * s);
+      ctx.fillRect(cw * 0.52 - 12 * s, -12 * s, 12 * s, 15 * s);
+
+      // Main Sculpted Supercar Body
+      ctx.fillStyle = car.color;
+      ctx.beginPath();
+      ctx.roundRect(-cw / 2, -ch * 0.62, cw, ch * 0.55, 7 * s);
+      ctx.fill();
+
+      // Aerodynamic Canopy
+      ctx.fillStyle = '#090d16';
+      ctx.beginPath();
+      ctx.moveTo(-cw * 0.34, -ch * 0.62);
+      ctx.lineTo(-cw * 0.22, -ch);
+      ctx.lineTo(cw * 0.22, -ch);
+      ctx.lineTo(cw * 0.34, -ch * 0.62);
+      ctx.closePath();
+      ctx.fill();
+
+      // Carbon GT Rear Spoiler Wing
+      ctx.fillStyle = '#111827';
+      ctx.fillRect(-cw * 0.48, -ch * 0.82, cw * 0.96, 4 * s);
+      ctx.fillRect(-cw * 0.28, -ch * 0.82, 3 * s, 8 * s);
+      ctx.fillRect(cw * 0.25, -ch * 0.82, 3 * s, 8 * s);
+
+      // LED Rear Lightbar
+      ctx.fillStyle = '#ff1736';
+      ctx.shadowColor = '#ff1736';
+      ctx.shadowBlur = 12;
+      ctx.fillRect(-cw * 0.42, -ch * 0.44, cw * 0.84, 4 * s);
+
+      // Active Shield Bubble
+      if (game.shieldTimer > 0) {
+        ctx.strokeStyle = 'rgba(74, 222, 128, 0.75)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(0, -ch * 0.45, cw * 0.68, ch * 0.85, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    /* ============================================================================
+       9. MAIN 60FPS ANIMATION LOOP
+       ============================================================================ */
+    let lastTime = performance.now();
+
+    function gameLoop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      updateSimulation(dt);
+      drawScene();
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    window.onload = function () {
+      updateHUD();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
